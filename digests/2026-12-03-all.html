@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily reading list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fb; --surface: #ffffff; --ink: #1a2130; --muted: #5a6476;
+    --line: #dfe4ee; --l: 42%; --s: 62%;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121620; --surface: #1a1f2b; --ink: #e7eaf0; --muted: #9aa3b5;
+            --line: #2a3142; --l: 70%; --s: 70%; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  header h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.02em; }
+  header .date { font-size: 1.15rem; font-weight: 500; margin: 0; }
+  header .sub { color: var(--muted); margin: 4px 0 28px; font-size: 0.95rem; }
+
+  .mix { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 3px; margin-bottom: 18px; }
+  .seg { background: hsl(var(--h) var(--s) var(--l)); min-width: 6px; }
+
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--bg);
+              padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { font: inherit; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+          padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+          background: var(--surface); color: var(--ink); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--h) var(--s) var(--l)); }
+  .chip b { font-weight: 600; color: var(--muted); }
+  .chip.active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .chip:focus-visible, .read-btn:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid hsl(212 80% 55%); outline-offset: 2px; }
+  .tools { display: flex; gap: 10px; align-items: center; }
+  input[type=search] { flex: 1; font: inherit; padding: 8px 12px; border-radius: 8px;
+                       border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  label.hide { font-size: 0.85rem; color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+  .item { position: relative; padding: 20px 0 20px 20px; border-bottom: 1px solid var(--line); }
+  .item::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px;
+                  border-radius: 2px; background: hsl(var(--h) var(--s) var(--l)); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: var(--muted); }
+  .meta .cat { color: hsl(var(--h) var(--s) var(--l)); font-weight: 600; }
+  .item h2 { font-size: 1.18rem; line-height: 1.35; margin: 4px 0 6px; font-weight: 600; }
+  .item h2 a { color: var(--ink); text-decoration: none; }
+  .item h2 a:hover { text-decoration: underline; text-decoration-color: hsl(var(--h) var(--s) var(--l)); text-underline-offset: 3px; }
+  .item p { margin: 0 0 8px; color: var(--muted); max-width: 68ch; }
+  .read-btn { font: inherit; font-size: 0.8rem; background: none; border: 0; padding: 0;
+              color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .item.read { opacity: 0.45; }
+  .item.read .read-btn::after { content: " (undo)"; }
+  .hidden { display: none; }
+  .empty { color: var(--muted); padding: 32px 0; }
+  @media (max-width: 520px) { header h1 { font-size: 2rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Daily reading list</h1>
+    <p class="date">Thursday, 03 December 2026</p>
+    <p class="sub">27 stories from the last 24 hours, fetched 00:47 UTC</p>
+    <div class="mix" aria-hidden="true"><span class="seg" style="--h:4;flex:5"></span><span class="seg" style="--h:335;flex:5"></span><span class="seg" style="--h:46;flex:5"></span><span class="seg" style="--h:95;flex:5"></span><span class="seg" style="--h:148;flex:4"></span><span class="seg" style="--h:212;flex:2"></span><span class="seg" style="--h:182;flex:1"></span></div>
+  </header>
+  <div class="controls">
+    <div class="chips"><button class="chip active" data-cat="all">All <b>27</b></button><button class="chip" data-cat="AI labs" style="--h:4"><i></i>AI labs <b>5</b></button><button class="chip" data-cat="Community" style="--h:335"><i></i>Community <b>5</b></button><button class="chip" data-cat="Industry" style="--h:46"><i></i>Industry <b>5</b></button><button class="chip" data-cat="Research" style="--h:95"><i></i>Research <b>5</b></button><button class="chip" data-cat="CI/CD and tooling" style="--h:148"><i></i>CI/CD and tooling <b>4</b></button><button class="chip" data-cat="Releases" style="--h:212"><i></i>Releases <b>2</b></button><button class="chip" data-cat="Cloud native" style="--h:182"><i></i>Cloud native <b>1</b></button></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search titles and summaries" aria-label="Search">
+      <label class="hide"><input type="checkbox" id="hideRead"> Hide read</label>
+    </div>
+  </div>
+  <main id="list">
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/subquadratic-savant-context-window/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>3h ago</span></div>
+        <h2><a href="https://thenewstack.io/subquadratic-savant-context-window/" target="_blank" rel="noopener">4 million tokens for 40 cents — the economics of RAG just changed</a></h2>
+        <p>The economics of long-context inference have shaped how developers architect AI agents. Cheaper multimillion-token inference could reduce context management outside The post 4 million tokens for 40 cents — the economics of RAG</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>3h ago</span></div>
+        <h2><a href="https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html" target="_blank" rel="noopener">Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth</a></h2>
+        <p>Article URL: https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html Comments URL: https://news.ycombinator.com/item?id=50736464 Points: 382 # Comments: 90</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://openai.com/index/the-demand-for-frontier-intelligence" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>OpenAI</span><span>4h ago</span></div>
+        <h2><a href="https://openai.com/index/the-demand-for-frontier-intelligence" target="_blank" rel="noopener">The demand for frontier intelligence</a></h2>
+        <p>OpenAI Economic Research examines how business use of frontier reasoning models is growing and how usage varies across roles and capabilities.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://openai.com/business/customer-stories/leave-a-nest" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>OpenAI</span><span>4h ago</span></div>
+        <h2><a href="https://openai.com/business/customer-stories/leave-a-nest" target="_blank" rel="noopener">How Leave a Nest’s CIO caught an outdated slide with his dot</a></h2>
+        <p>The day before a seminar, George Yoshida’s dot spotted an outdated slide. The CIO of Leave a Nest shares how his dot also helps him handle IT requests in Slack.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/cncf-tech-radar-2026/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>5h ago</span></div>
+        <h2><a href="https://thenewstack.io/cncf-tech-radar-2026/" target="_blank" rel="noopener">The CNCF’s Tech Radar report explores why a boring tool can be a developer’s first recommendation</a></h2>
+        <p>A tool can be thoroughly unexciting and still be the first thi</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://cottageindustry.ai/p/ai-adoption-is-an-org-design-problem" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>6h ago</span></div>
+        <h2><a href="https://cottageindustry.ai/p/ai-adoption-is-an-org-design-problem" target="_blank" rel="noopener">AI adoption is an org design problem</a></h2>
+        <p>Article URL: https://cottageindustry.ai/p/ai-adoption-is-an-org-design-problem Comments URL: https://news.ycombinator.com/item?id=50733215 Points: 117 # Comments: 94</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>6h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/" target="_blank" rel="noopener">Per-model token breakdown in the AI usage REST API</a></h2>
+        <p>You can now get a per-model breakdown of the tokens behind your AI credits from the GitHub REST API. The following AI credit usage endpoints return token counts: The post Per-model token breakdown in the AI usage REST API appeared first on The GitHub Blog .</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/cloudflare-acquires-varlock-secrets/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>6h ago</span></div>
+        <h2><a href="https://thenewstack.io/cloudflare-acquires-varlock-secrets/" target="_blank" rel="noopener">Cloudflare’s open source shopping spree has netted Astro, VoidZero, and Deno. Now it’s going for secrets management.</a></h2>
+        <p>Cloudflare’s collection of open source developer tools is getting bigger, with news that it has snapped up the team behind The post</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/edb-altinity-postgres-clickhouse-kubecon/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>7h ago</span></div>
+        <h2><a href="https://thenewstack.io/edb-altinity-postgres-clickhouse-kubecon/" target="_blank" rel="noopener">What EDB and Altinity want to make boring about AI databases</a></h2>
+        
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-02-billing-usage-report-api-limited-to-the-past-24-months/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>8h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-02-billing-usage-report-api-limited-to-the-past-24-months/" target="_blank" rel="noopener">Billing usage report API limited to the past 24 months</a></h2>
+        <p>Starting January 1, 2027, the Get billing usage report REST API endpoints return only data from the past 24 months. This matches the retention of the other billing usage report endpoints, such as the… The post Billing usage report API limited to the past 24 months appeared first...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-02-usage-reports-now-include-a-user-id-column/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>8h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-02-usage-reports-now-include-a-user-id-column/" target="_blank" rel="noopener">Usage reports now include a user ID column</a></h2>
+        <p>Usage reports that include a username column now include a user_id column next to it. The column contains the ID of the account that generated the usage, including bot accounts, and it&#x27;s empty for us… The post Usage reports now include a user ID column appeared first on The...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://anil.recoil.org/notes/ai-prepping" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>8h ago</span></div>
+        <h2><a href="https://anil.recoil.org/notes/ai-prepping" target="_blank" rel="noopener">AI &#x27;prepping&#x27; for the medium term</a></h2>
+        <p>Article URL: https://anil.recoil.org/notes/ai-prepping Comments URL: https://news.ycombinator.com/item?id=50730923 Points: 145 # Comments: 175</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://huggingface.co/blog/allenai/molmoweb2" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Hugging Face</span><span>8h ago</span></div>
+        <h2><a href="https://huggingface.co/blog/allenai/molmoweb2" target="_blank" rel="noopener">Introducing MolmoWeb 2: Advancing open visual web agents with reinforcement learning</a></h2>
+        
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Hugging Face</span><span>9h ago</span></div>
+        <h2><a href="https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual" target="_blank" rel="noopener">EVA-Bench Goes Multilingual: What English Scores Don&#x27;t Tell You</a></h2>
+        
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://gamemaker.io/en/blog/gamemaker-ai-contributions" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>9h ago</span></div>
+        <h2><a href="https://gamemaker.io/en/blog/gamemaker-ai-contributions" target="_blank" rel="noopener">GameMaker adopts Godot&#x27;s AI policy, hoping to establish consistency</a></h2>
+        <p>Article URL: https://gamemaker.io/en/blog/gamemaker-ai-contributions Comments URL: https://news.ycombinator.com/item?id=50729675 Points: 196 # Comments: 202</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://eugenrochko.com/robots" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>10h ago</span></div>
+        <h2><a href="https://eugenrochko.com/robots" target="_blank" rel="noopener">Objections to &quot;AI&quot;</a></h2>
+        <p>Article URL: https://eugenrochko.com/robots Comments URL: https://news.ycombinator.com/item?id=50729515 Points: 466 # Comments: 681</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/openai-dots-plus-enterprise/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>10h ago</span></div>
+        <h2><a href="https://thenewstack.io/openai-dots-plus-enterprise/" target="_blank" rel="noopener">OpenAI just turned on dots by default in ChatGPT Enterprise. Here’s what they can access.</a></h2>
+        <p>On Wednesday, OpenAI is enabling dots by default in ChatGPT Enterprise and expanding access to Plus subscribers and all Business The post OpenAI just turned on dots by default in ChatGPT Enterprise. Here’s what they can access. appeared first on</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>11h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/" target="_blank" rel="noopener">pull_request_target enforcement begins December 2</a></h2>
+        <p>Starting Wednesday, December 2, 2026, GitHub Actions will block pull_request_target workflows by default in affected public repositories unless an applicable GitHub Actions event policy explicitly al… The post pull_request_target enforcement begins December 2 appeared first on...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/hashicorp/terraform/releases/tag/v1.17.3" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Terraform releases</span><span>11h ago</span></div>
+        <h2><a href="https://github.com/hashicorp/terraform/releases/tag/v1.17.3" target="_blank" rel="noopener">v1.17.3</a></h2>
+        <p>1.17.3 (December 2, 2026)</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Cloud native" data-link="https://www.cncf.io/blog/2026/12/02/lessons-from-production-scaling-opentelemetry-and-measuring-ebpf-overhead/" style="--h:182">
+        <div class="meta"><span class="cat">Cloud native</span><span>CNCF Blog</span><span>12h ago</span></div>
+        <h2><a href="https://www.cncf.io/blog/2026/12/02/lessons-from-production-scaling-opentelemetry-and-measuring-ebpf-overhead/" target="_blank" rel="noopener">Lessons from production: Scaling OpenTelemetry and measuring eBPF overhead</a></h2>
+        <p>Why the data had to get better In December 2025 we shared how we built an observability platform with OpenTelemetry (OTel) and a central LGTM backend (Loki, Grafana, Tempo, Mimir). In our second post, we introduced...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.00004" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>19h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.00004" target="_blank" rel="noopener">Awareness-Enabled Physics for Missing-Mechanism Discovery in Battery Ageing Dynamics</a></h2>
+        <p>arXiv:2612.00004v1 Announce Type: new Abstract: Accurate prediction of battery ageing is limited not only by parameter uncertainty, but also by physical mechanisms that are absent from the governing model and progressively emerge during long-term operation. Existing...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.00012" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>19h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.00012" target="_blank" rel="noopener">When Road IDs Do Not Transfer: Road-Set-Adaptive Trajectory Recovery Across Cities</a></h2>
+        <p>arXiv:2612.00012v1 Announce Type: new Abstract: Road-level trajectory recovery reconstructs traversed road segments from sparse GPS observations, supporting location-based Web services. Cross-city recovery remains challenging when the target road network has no reusable road IDs...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.00018" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>19h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.00018" target="_blank" rel="noopener">From Internal Evidence to Behavioral Commitment in Embodied Skill Selection</a></h2>
+        <p>arXiv:2612.00018v1 Announce Type: new Abstract: Agent Skills expose a name and a short description for every skill before any procedure is loaded, and an agent selects a skill from this metadata alone. In this study, we examine where skill selection fails. Across three vision...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.00020" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>19h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.00020" target="_blank" rel="noopener">Relational State Memory: Remembering What Relationships Become</a></h2>
+        <p>arXiv:2612.00020v1 Announce Type: new Abstract: A social agent may recall every interaction with a collaborator and still face a consequential question: should this person be entrusted with the next important deadline? Answering requires interpreting what repeated cooperation,...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.00081" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>19h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.00081" target="_blank" rel="noopener">When to Speculate, When to Learn: Workload-Aware Control for Online Self-Evolving Speculative Decoding</a></h2>
+        <p>arXiv:2612.00081v1 Announce Type: new Abstract: Online training can help a speculative decoding drafter adapt to serving traffic, but each update on a shared GPU consumes capacity that could serve current requests. Whether an update repays its cost depends on load, attainable...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/argoproj/argo-cd/releases/tag/v3.6.4" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Argo CD releases</span><span>21h ago</span></div>
+        <h2><a href="https://github.com/argoproj/argo-cd/releases/tag/v3.6.4" target="_blank" rel="noopener">v3.6.4</a></h2>
+        <p>Quick Start Non-HA: kubectl create namespace argocd kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml HA: kubectl create namespace argocd kubectl apply -n argocd --server-side...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://openai.com/index/expanding-our-salesforce-partnership" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>OpenAI</span><span>23h ago</span></div>
+        <h2><a href="https://openai.com/index/expanding-our-salesforce-partnership" target="_blank" rel="noopener">OpenAI and Salesforce expand partnership to bring Salesforce workflows to ChatGPT and dots</a></h2>
+        <p>OpenAI and Salesforce expand their partnership to bring sales, marketing, and revenue operations workflows to ChatGPT and dots through the updated plugin.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+  </main>
+</div>
+<script>
+  const KEY = "digest-read-links";
+  let read = new Set();
+  try { read = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch (e) {} };
+
+  const items = [...document.querySelectorAll(".item")];
+  const q = document.getElementById("q");
+  const hideRead = document.getElementById("hideRead");
+  let cat = "all";
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    for (const el of items) {
+      const isRead = read.has(el.dataset.link);
+      el.classList.toggle("read", isRead);
+      el.querySelector(".read-btn").textContent = isRead ? "Read" : "Mark as read";
+      const show = (cat === "all" || el.dataset.cat === cat)
+        && (!term || el.textContent.toLowerCase().includes(term))
+        && !(hideRead.checked && isRead);
+      el.classList.toggle("hidden", !show);
+    }
+  }
+
+  document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    cat = chip.dataset.cat;
+    apply();
+  }));
+
+  for (const el of items) {
+    el.querySelector(".read-btn").addEventListener("click", () => {
+      const link = el.dataset.link;
+      read.has(link) ? read.delete(link) : read.add(link);
+      save(); apply();
+    });
+    el.querySelector("h2 a").addEventListener("click", () => { read.add(el.dataset.link); save(); apply(); });
+  }
+  q.addEventListener("input", apply);
+  hideRead.addEventListener("change", apply);
+  apply();
+</script>
+</body>
+</html>
