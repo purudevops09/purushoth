@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily reading list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fb; --surface: #ffffff; --ink: #1a2130; --muted: #5a6476;
+    --line: #dfe4ee; --l: 42%; --s: 62%;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121620; --surface: #1a1f2b; --ink: #e7eaf0; --muted: #9aa3b5;
+            --line: #2a3142; --l: 70%; --s: 70%; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  header h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.02em; }
+  header .date { font-size: 1.15rem; font-weight: 500; margin: 0; }
+  header .sub { color: var(--muted); margin: 4px 0 28px; font-size: 0.95rem; }
+
+  .mix { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 3px; margin-bottom: 18px; }
+  .seg { background: hsl(var(--h) var(--s) var(--l)); min-width: 6px; }
+
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--bg);
+              padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { font: inherit; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+          padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+          background: var(--surface); color: var(--ink); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--h) var(--s) var(--l)); }
+  .chip b { font-weight: 600; color: var(--muted); }
+  .chip.active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .chip:focus-visible, .read-btn:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid hsl(212 80% 55%); outline-offset: 2px; }
+  .tools { display: flex; gap: 10px; align-items: center; }
+  input[type=search] { flex: 1; font: inherit; padding: 8px 12px; border-radius: 8px;
+                       border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  label.hide { font-size: 0.85rem; color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+  .item { position: relative; padding: 20px 0 20px 20px; border-bottom: 1px solid var(--line); }
+  .item::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px;
+                  border-radius: 2px; background: hsl(var(--h) var(--s) var(--l)); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: var(--muted); }
+  .meta .cat { color: hsl(var(--h) var(--s) var(--l)); font-weight: 600; }
+  .item h2 { font-size: 1.18rem; line-height: 1.35; margin: 4px 0 6px; font-weight: 600; }
+  .item h2 a { color: var(--ink); text-decoration: none; }
+  .item h2 a:hover { text-decoration: underline; text-decoration-color: hsl(var(--h) var(--s) var(--l)); text-underline-offset: 3px; }
+  .item p { margin: 0 0 8px; color: var(--muted); max-width: 68ch; }
+  .read-btn { font: inherit; font-size: 0.8rem; background: none; border: 0; padding: 0;
+              color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .item.read { opacity: 0.45; }
+  .item.read .read-btn::after { content: " (undo)"; }
+  .hidden { display: none; }
+  .empty { color: var(--muted); padding: 32px 0; }
+  @media (max-width: 520px) { header h1 { font-size: 2rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Daily reading list</h1>
+    <p class="date">Wednesday, 09 December 2026</p>
+    <p class="sub">29 stories from the last 24 hours, fetched 15:10 UTC</p>
+    <div class="mix" aria-hidden="true"><span class="seg" style="--h:4;flex:5"></span><span class="seg" style="--h:148;flex:5"></span><span class="seg" style="--h:46;flex:5"></span><span class="seg" style="--h:95;flex:5"></span><span class="seg" style="--h:212;flex:3"></span><span class="seg" style="--h:335;flex:2"></span><span class="seg" style="--h:28;flex:1"></span><span class="seg" style="--h:200;flex:1"></span><span class="seg" style="--h:280;flex:1"></span><span class="seg" style="--h:250;flex:1"></span></div>
+  </header>
+  <div class="controls">
+    <div class="chips"><button class="chip active" data-cat="all">All <b>29</b></button><button class="chip" data-cat="AI labs" style="--h:4"><i></i>AI labs <b>5</b></button><button class="chip" data-cat="CI/CD and tooling" style="--h:148"><i></i>CI/CD and tooling <b>5</b></button><button class="chip" data-cat="Industry" style="--h:46"><i></i>Industry <b>5</b></button><button class="chip" data-cat="Research" style="--h:95"><i></i>Research <b>5</b></button><button class="chip" data-cat="Releases" style="--h:212"><i></i>Releases <b>3</b></button><button class="chip" data-cat="Community" style="--h:335"><i></i>Community <b>2</b></button><button class="chip" data-cat="Cloud" style="--h:28"><i></i>Cloud <b>1</b></button><button class="chip" data-cat="Containers" style="--h:200"><i></i>Containers <b>1</b></button><button class="chip" data-cat="Infrastructure as code" style="--h:280"><i></i>Infrastructure as code <b>1</b></button><button class="chip" data-cat="Kubernetes" style="--h:250"><i></i>Kubernetes <b>1</b></button></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search titles and summaries" aria-label="Search">
+      <label class="hide"><input type="checkbox" id="hideRead"> Hide read</label>
+    </div>
+  </div>
+  <main id="list">
+      <article class="item" data-cat="Infrastructure as code" data-link="https://www.hashicorp.com/blog/terraform-enterprise-21-advancing-governance-automation-and-infrastructure-operat" style="--h:280">
+        <div class="meta"><span class="cat">Infrastructure as code</span><span>HashiCorp Blog</span><span>just now</span></div>
+        <h2><a href="https://www.hashicorp.com/blog/terraform-enterprise-21-advancing-governance-automation-and-infrastructure-operat" target="_blank" rel="noopener">Terraform Enterprise 2.1: Advancing governance, automation, and infrastructure operations</a></h2>
+        <p>Terraform Enterprise 2.1 introduces new capabilities to strengthen infrastructure governance, streamline automation, and simplify enterprise infrastructure operations.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Containers" data-link="https://www.docker.com/blog/ito-ai-is-joining-docker/" style="--h:200">
+        <div class="meta"><span class="cat">Containers</span><span>Docker Blog</span><span>just now</span></div>
+        <h2><a href="https://www.docker.com/blog/ito-ai-is-joining-docker/" target="_blank" rel="noopener">Ito.ai is Joining Docker</a></h2>
+        <p>Among the many reasons I was personally so excited to join Docker was it was clear to me that the company is determined to find and hire the best. Everywhere you look at Docker, you find innovative, fast-moving teams who know the developer space like the backs of their hands....</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/mergers-acquisitions-cloud-inventory/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>just now</span></div>
+        <h2><a href="https://thenewstack.io/mergers-acquisitions-cloud-inventory/" target="_blank" rel="noopener">Your acquisition closed. Its cloud accounts are now your problem.</a></h2>
+        <p>Verizon learned about Yahoo’s breaches after it signed the deal, bringing the price down by $350 million. Marriott was ultimately The post</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/ai-coding-agent-autonomy/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>1h ago</span></div>
+        <h2><a href="https://thenewstack.io/ai-coding-agent-autonomy/" target="_blank" rel="noopener">The 5 levels of AI coding agent autonomy end at verification</a></h2>
+        <p>Every team running AI coding agents ends up asking the same question: how much can we let this thing do The post The 5 levels of AI coding agent</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/servicenow-craft-sharing-protocol/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>1h ago</span></div>
+        <h2><a href="https://thenewstack.io/servicenow-craft-sharing-protocol/" target="_blank" rel="noopener">ServiceNow launches an open protocol for sharing AI agent lessons</a></h2>
+        <p>With the advent of agents, people are increasingly creating skills and using agent memory to teach their agents how they The post ServiceNow launches an open protocol for sharing AI agent lessons appeared first on The New Stack .</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.11759" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>10h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.11759" target="_blank" rel="noopener">Trustworthy LLMs for Healthcare: Benchmarking Clinical Safety, Empathy, and Sycophancy</a></h2>
+        <p>arXiv:2612.11759v1 Announce Type: new Abstract: Deploying Large Language Models in automated medical screening and recommendation systems requires balanc- ing clinical precision with empathetic, patient-centred communi- cation. However, traditional language metrics fail to...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.11765" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>10h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.11765" target="_blank" rel="noopener">Agent-Driven RTL Optimization Under Constrained Interaction: An Evidence-Audited Study of Candidate Evaluation and Physical-Design Outcomes</a></h2>
+        <p>arXiv:2612.11765v1 Announce Type: new Abstract: We report an exploratory study of a locally hosted LLM agent (qwen3-6-35b-lm-studio) asked to rewrite a nine-state FSM to close post-route setup timing in a LibreLane/OpenROAD flow on sky130A. Six runs used three interaction-budget...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.11766" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>10h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.11766" target="_blank" rel="noopener">Graph-Grounded Multimodal Agent for Trustworthy Power-Line Operations and Maintenance</a></h2>
+        <p>arXiv:2612.11766v1 Announce Type: new Abstract: Trustworthy operations and maintenance (O&amp;M) decision support for power transmission infrastructure requires more than detecting faults in UAV imagery: defects must be linked to component information, severity, engineering...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.11771" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>10h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.11771" target="_blank" rel="noopener">Decomposing Where IC3 Gets Stuck with LLM Agents for Hardware Model Checking</a></h2>
+        <p>arXiv:2612.11771v1 Announce Type: new Abstract: IC3 often gets stuck at one frame. We present CLAD (Checker Locates, Agent Decomposes), in which IC3 locates the proof gap where it gets stuck. An LLM agent infers the design semantics from the RTL code and decomposes this proof...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.11820" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>10h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.11820" target="_blank" rel="noopener">Learning When to Release, Revise, or Escalate Language Model Decisions with CRDO-AC Architecture</a></h2>
+        <p>arXiv:2612.11820v1 Announce Type: new Abstract: When a large language model proposes any action, a supervisor can decide either to release its current intention, request a revision, or escalate the action to a secondary model. Is it possible for a risk-sensitive reinforcement...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/kubernetes/kubernetes/releases/tag/v1.35.12" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Kubernetes releases</span><span>14h ago</span></div>
+        <h2><a href="https://github.com/kubernetes/kubernetes/releases/tag/v1.35.12" target="_blank" rel="noopener">v1.35.12</a></h2>
+        <p>See kubernetes-announce@ . Additional binary downloads are linked in the CHANGELOG . See the CHANGELOG for more details.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/kubernetes/kubernetes/releases/tag/v1.36.8" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Kubernetes releases</span><span>14h ago</span></div>
+        <h2><a href="https://github.com/kubernetes/kubernetes/releases/tag/v1.36.8" target="_blank" rel="noopener">v1.36.8</a></h2>
+        <p>See kubernetes-announce@ . Additional binary downloads are linked in the CHANGELOG . See the CHANGELOG for more details.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/kubernetes/kubernetes/releases/tag/v1.37.4" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Kubernetes releases</span><span>14h ago</span></div>
+        <h2><a href="https://github.com/kubernetes/kubernetes/releases/tag/v1.37.4" target="_blank" rel="noopener">v1.37.4</a></h2>
+        <p>See kubernetes-announce@ . Additional binary downloads are linked in the CHANGELOG . See the CHANGELOG for more details.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://huggingface.co/blog/recall-eval" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Hugging Face</span><span>15h ago</span></div>
+        <h2><a href="https://huggingface.co/blog/recall-eval" target="_blank" rel="noopener">Can Your Agent&#x27;s Memory Find the Answer? Introducing recall-eval</a></h2>
+        
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/anthropic-agent-identity-wag/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>16h ago</span></div>
+        <h2><a href="https://thenewstack.io/anthropic-agent-identity-wag/" target="_blank" rel="noopener">Anthropic wants to kill shared API keys — and give AI agents their own identities</a></h2>
+        <p>Revoking a compromised API key can take an entire fleet of AI agents offline when they share credentials to access The post Anthropic wants to kill shared API keys — and give AI agents their own identities appeared first on</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>16h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga/" target="_blank" rel="noopener">Dependabot self-hosted runners will require Docker 23+</a></h2>
+        <p>Starting February 1, 2027, Dependabot updates on self-hosted runners using Docker will require Docker Engine 23.0.0 or higher (released February 2023). If you manually pull Dependabot images for an a… The post Dependabot self-hosted runners will require Docker 23+ appeared first...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>17h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/" target="_blank" rel="noopener">Dependabot alerts now pause on inactive repositories</a></h2>
+        <p>GitHub now turns off Dependabot alerts on most repositories with no activity in the past year. Their existing alerts are archived, not deleted, and you can restore them at any time. With vulnerabilit… The post Dependabot alerts now pause on inactive repositories appeared first...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-08-manage-custom-pattern-dry-runs-via-rest-api/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>17h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-08-manage-custom-pattern-dry-runs-via-rest-api/" target="_blank" rel="noopener">Manage custom pattern dry runs via REST API</a></h2>
+        <p>You can now start, monitor, and request cancellation of secret scanning custom pattern dry runs with the REST API. The post Manage custom pattern dry runs via REST API appeared first on The GitHub Blog .</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>17h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/" target="_blank" rel="noopener">Secret scanning for GitHub Actions workflow logs is generally available</a></h2>
+        <p>Secret scanning alerts for GitHub Actions workflow logs are now generally available. They flag supported secrets exposed in workflow logs, in addition to the masking that Actions already applies. The post Secret scanning for GitHub Actions workflow logs is generally available...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Cloud" data-link="https://aws.amazon.com/blogs/devops/viral-month-data-transfer-costs-on-the-new-aws-amplify-and-other-hosts/" style="--h:28">
+        <div class="meta"><span class="cat">Cloud</span><span>AWS DevOps Blog</span><span>18h ago</span></div>
+        <h2><a href="https://aws.amazon.com/blogs/devops/viral-month-data-transfer-costs-on-the-new-aws-amplify-and-other-hosts/" target="_blank" rel="noopener">Viral month data transfer costs on the new AWS Amplify and other hosts</a></h2>
+        <p>This blog post compares what a viral month costs for data transfer and CDN requests on Amplify Pro Plus, Vercel Pro, Netlify Pro and Firebase Blaze, using list prices for a team of 5 developers. The example site sends 1 TB in a normal month and 3 TB in a viral month (10 million...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://huggingface.co/blog/allenai/specter3" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Hugging Face</span><span>19h ago</span></div>
+        <h2><a href="https://huggingface.co/blog/allenai/specter3" target="_blank" rel="noopener">SPECTER3: Embeddings for scientific search and patent retrieval</a></h2>
+        
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-08-secret-scanning-adds-lightfield-cuts-google-false-positives-ga/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>19h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-08-secret-scanning-adds-lightfield-cuts-google-false-positives-ga/" target="_blank" rel="noopener">New Lightfield detector, fewer Google false positives</a></h2>
+        <p>This update expands secret scanning&#x27;s detection coverage: The post New Lightfield detector, fewer Google false positives appeared first on The GitHub Blog .</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/serval-no-product-managers/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>20h ago</span></div>
+        <h2><a href="https://thenewstack.io/serval-no-product-managers/" target="_blank" rel="noopener">This $3 billion AI startup scaled to 200 employees without a single product manager</a></h2>
+        <p>When a customer requests a new feature, Jack Gaul can put a coding agent to work while the customer is The post This $3 billion AI startup scaled to 200 employees without a single product manager appeared first on</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://twitter.com/ID_AA_Carmack/status/2130364067005251907" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>20h ago</span></div>
+        <h2><a href="https://twitter.com/ID_AA_Carmack/status/2130364067005251907" target="_blank" rel="noopener">I am curious about the anti-AI motivations</a></h2>
+        <p>Article URL: https://twitter.com/ID_AA_Carmack/status/2130364067005251907 Comments URL: https://news.ycombinator.com/item?id=50812260 Points: 311 # Comments: 749</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Kubernetes" data-link="https://kubernetes.io/blog/2026/12/08/kueue-karpenter-capacitybuffers/" style="--h:250">
+        <div class="meta"><span class="cat">Kubernetes</span><span>Kubernetes Blog</span><span>21h ago</span></div>
+        <h2><a href="https://kubernetes.io/blog/2026/12/08/kueue-karpenter-capacitybuffers/" target="_blank" rel="noopener">Kueue Now Works with Karpenter: Capacity-Aware Admission with CapacityBuffers</a></h2>
+        <p>Many teams run batch and AI/ML workloads on clusters that grow and shrink with demand. Kueue decides when those workloads can start, and an autoscaler such as Karpenter adds the nodes they need. Until now, Kueue could admit a job before Karpenter had the nodes for it, because...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://openai.com/index/vulnerability-response-with-ai" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>OpenAI</span><span>21h ago</span></div>
+        <h2><a href="https://openai.com/index/vulnerability-response-with-ai" target="_blank" rel="noopener">Scaling a coordinated response to critical vulnerabilities</a></h2>
+        <p>Learn how OpenAI uses Codex to coordinate vulnerability response, assess risks across software products, and test defenses before patches are available.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://openrouter.ai/state-of-ai/2026" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>22h ago</span></div>
+        <h2><a href="https://openrouter.ai/state-of-ai/2026" target="_blank" rel="noopener">State of AI, 2026</a></h2>
+        <p>Article URL: https://openrouter.ai/state-of-ai/2026 Comments URL: https://news.ycombinator.com/item?id=50810899 Points: 538 # Comments: 182</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://blog.google/products-and-platforms/products/search/nano-banana-3-search/" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Google AI</span><span>22h ago</span></div>
+        <h2><a href="https://blog.google/products-and-platforms/products/search/nano-banana-3-search/" target="_blank" rel="noopener">Create and edit images in Search with Nano Banana 3, our best image model yet.</a></h2>
+        <p>Create and edit images in Google Search with Nano Banana 3. Enjoy precise step-by-step editing and transparent backgrounds. See what&#x27;s new.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://blog.google/products/marketingplatform/analytics/end-of-year-analytics/" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Google AI</span><span>22h ago</span></div>
+        <h2><a href="https://blog.google/products/marketingplatform/analytics/end-of-year-analytics/" target="_blank" rel="noopener">See what worked in 2026 before you plan 2027, with Ask Advisor in Google Analytics.</a></h2>
+        <p>Review your 2026 results with Ask Advisor in Google Analytics. Use conversational Gemini insights to diagnose performance. Get the details.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+  </main>
+</div>
+<script>
+  const KEY = "digest-read-links";
+  let read = new Set();
+  try { read = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch (e) {} };
+
+  const items = [...document.querySelectorAll(".item")];
+  const q = document.getElementById("q");
+  const hideRead = document.getElementById("hideRead");
+  let cat = "all";
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    for (const el of items) {
+      const isRead = read.has(el.dataset.link);
+      el.classList.toggle("read", isRead);
+      el.querySelector(".read-btn").textContent = isRead ? "Read" : "Mark as read";
+      const show = (cat === "all" || el.dataset.cat === cat)
+        && (!term || el.textContent.toLowerCase().includes(term))
+        && !(hideRead.checked && isRead);
+      el.classList.toggle("hidden", !show);
+    }
+  }
+
+  document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    cat = chip.dataset.cat;
+    apply();
+  }));
+
+  for (const el of items) {
+    el.querySelector(".read-btn").addEventListener("click", () => {
+      const link = el.dataset.link;
+      read.has(link) ? read.delete(link) : read.add(link);
+      save(); apply();
+    });
+    el.querySelector("h2 a").addEventListener("click", () => { read.add(el.dataset.link); save(); apply(); });
+  }
+  q.addEventListener("input", apply);
+  hideRead.addEventListener("change", apply);
+  apply();
+</script>
+</body>
+</html>
