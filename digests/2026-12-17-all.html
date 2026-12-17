@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily reading list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fb; --surface: #ffffff; --ink: #1a2130; --muted: #5a6476;
+    --line: #dfe4ee; --l: 42%; --s: 62%;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121620; --surface: #1a1f2b; --ink: #e7eaf0; --muted: #9aa3b5;
+            --line: #2a3142; --l: 70%; --s: 70%; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  header h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.02em; }
+  header .date { font-size: 1.15rem; font-weight: 500; margin: 0; }
+  header .sub { color: var(--muted); margin: 4px 0 28px; font-size: 0.95rem; }
+
+  .mix { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 3px; margin-bottom: 18px; }
+  .seg { background: hsl(var(--h) var(--s) var(--l)); min-width: 6px; }
+
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--bg);
+              padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { font: inherit; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+          padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+          background: var(--surface); color: var(--ink); }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--h) var(--s) var(--l)); }
+  .chip b { font-weight: 600; color: var(--muted); }
+  .chip.active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .chip:focus-visible, .read-btn:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid hsl(212 80% 55%); outline-offset: 2px; }
+  .tools { display: flex; gap: 10px; align-items: center; }
+  input[type=search] { flex: 1; font: inherit; padding: 8px 12px; border-radius: 8px;
+                       border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  label.hide { font-size: 0.85rem; color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+  .item { position: relative; padding: 20px 0 20px 20px; border-bottom: 1px solid var(--line); }
+  .item::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px;
+                  border-radius: 2px; background: hsl(var(--h) var(--s) var(--l)); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: var(--muted); }
+  .meta .cat { color: hsl(var(--h) var(--s) var(--l)); font-weight: 600; }
+  .item h2 { font-size: 1.18rem; line-height: 1.35; margin: 4px 0 6px; font-weight: 600; }
+  .item h2 a { color: var(--ink); text-decoration: none; }
+  .item h2 a:hover { text-decoration: underline; text-decoration-color: hsl(var(--h) var(--s) var(--l)); text-underline-offset: 3px; }
+  .item p { margin: 0 0 8px; color: var(--muted); max-width: 68ch; }
+  .read-btn { font: inherit; font-size: 0.8rem; background: none; border: 0; padding: 0;
+              color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .item.read { opacity: 0.45; }
+  .item.read .read-btn::after { content: " (undo)"; }
+  .hidden { display: none; }
+  .empty { color: var(--muted); padding: 32px 0; }
+  @media (max-width: 520px) { header h1 { font-size: 2rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Daily reading list</h1>
+    <p class="date">Thursday, 17 December 2026</p>
+    <p class="sub">26 stories from the last 24 hours, fetched 08:40 UTC</p>
+    <div class="mix" aria-hidden="true"><span class="seg" style="--h:148;flex:5"></span><span class="seg" style="--h:335;flex:5"></span><span class="seg" style="--h:46;flex:5"></span><span class="seg" style="--h:95;flex:5"></span><span class="seg" style="--h:212;flex:3"></span><span class="seg" style="--h:4;flex:2"></span><span class="seg" style="--h:182;flex:1"></span></div>
+  </header>
+  <div class="controls">
+    <div class="chips"><button class="chip active" data-cat="all">All <b>26</b></button><button class="chip" data-cat="CI/CD and tooling" style="--h:148"><i></i>CI/CD and tooling <b>5</b></button><button class="chip" data-cat="Community" style="--h:335"><i></i>Community <b>5</b></button><button class="chip" data-cat="Industry" style="--h:46"><i></i>Industry <b>5</b></button><button class="chip" data-cat="Research" style="--h:95"><i></i>Research <b>5</b></button><button class="chip" data-cat="Releases" style="--h:212"><i></i>Releases <b>3</b></button><button class="chip" data-cat="AI labs" style="--h:4"><i></i>AI labs <b>2</b></button><button class="chip" data-cat="Cloud native" style="--h:182"><i></i>Cloud native <b>1</b></button></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search titles and summaries" aria-label="Search">
+      <label class="hide"><input type="checkbox" id="hideRead"> Hide read</label>
+    </div>
+  </div>
+  <main id="list">
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.25152" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>3h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.25152" target="_blank" rel="noopener">RSIGraph: A Recursively Self-Improving Planner for Scalable Graph Reasoning</a></h2>
+        <p>arXiv:2612.25152v1 Announce Type: new Abstract: Large language models (LLMs) have demonstrated strong capabilities in mathematical reasoning, yet graph algorithmic tasks remain challenging, particularly as graph size and topological complexity increase. A natural approach is to...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.25160" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>3h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.25160" target="_blank" rel="noopener">Calibrating Agentic LLMs for Clinical Prediction</a></h2>
+        <p>arXiv:2612.25160v1 Announce Type: new Abstract: Agentic Large Language Models (LLMs) show great promise in clinical prediction using real-world clinical data. While recent studies have primarily examined their discrimination performance, their calibration performance (that is,...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.25177" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>3h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.25177" target="_blank" rel="noopener">Does Performance on Educational Tasks Depend on LLMs&#x27; Math Ability?</a></h2>
+        <p>arXiv:2612.25177v1 Announce Type: new Abstract: Large language models (LLMs) increasingly serve as base models for math educational tasks, yet the role of their math ability in downstream educational task performance remains unclear. We introduce GradeDescent, which directly...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.25198" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>3h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.25198" target="_blank" rel="noopener">A Self-Improving Rubric-Generation Agent for Machine Learning Paper Reproduction</a></h2>
+        <p>arXiv:2612.25198v1 Announce Type: new Abstract: Evaluating agents on long-horizon scientific workflows requires detailed, task-specific criteria that credit meaningful intermediate progress. PaperBench provides such criteria for machine learning paper reproduction through...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Research" data-link="https://arxiv.org/abs/2612.25217" style="--h:95">
+        <div class="meta"><span class="cat">Research</span><span>arXiv cs.AI</span><span>3h ago</span></div>
+        <h2><a href="https://arxiv.org/abs/2612.25217" target="_blank" rel="noopener">AIDE: End-to-end agentic AI for inverse structural design of stretchable electronics</a></h2>
+        <p>arXiv:2612.25217v1 Announce Type: new Abstract: Stretchable electronics enable intimate integration with soft, curvilinear and dynamic biological tissues, but their structural design remains slow and expertise-intensive because features that improve stretchability often...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-16-github-copilot-in-xcode-now-in-stable-ga/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>7h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-16-github-copilot-in-xcode-now-in-stable-ga/" target="_blank" rel="noopener">GitHub Copilot is now generally available in Xcode</a></h2>
+        <p>With Xcode 27.3, you can use GitHub Copilot directly in Xcode&#x27;s built-in coding assistant without installing a beta version of Xcode. This integration brings Copilot&#x27;s agentic coding capabilities int… The post GitHub Copilot is now generally available in Xcode appeared first on...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://wisdomtable.ai/" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>9h ago</span></div>
+        <h2><a href="https://wisdomtable.ai/" target="_blank" rel="noopener">Show HN: I&#x27;m 80 and built a wisdom playground with AI</a></h2>
+        <p>Hi HN. I&#x27;m 80. Over a long life I&#x27;ve been a tailor, co-founded The Farm community in Tennessee and The Book Publishing Company, and spent six decades practicing Zen in Suzuki Roshi&#x27;s lineage. I&#x27;m not a programmer. I built this over a few months on my iPad, by talking it through...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/gemini-live-duplex-voice/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>9h ago</span></div>
+        <h2><a href="https://thenewstack.io/gemini-live-duplex-voice/" target="_blank" rel="noopener">Google’s Gemini Live Duplex 1 can listen, watch, and talk at the same time</a></h2>
+        <p>Google on Wednesday launched Gemini Live 1 and Gemini Live Duplex 1, two new AI models for powering real-time voice The post Google’s Gemini Live Duplex 1 can listen, watch, and talk at the same time appeared first on The New Stack .</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/anthropic-arm-hardware-standard/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>10h ago</span></div>
+        <h2><a href="https://thenewstack.io/anthropic-arm-hardware-standard/" target="_blank" rel="noopener">Anthropic wants AI agents to control physical hardware — interest was 46 times higher than expected</a></h2>
+        <p>Anthropic announced Wednesday that Arm is a leading co-developer of the Model Hardware Standard (MHS), extending the specification to let The post Anthropic wants AI agents to control physical hardware — i</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>10h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/" target="_blank" rel="noopener">GitHub CLI: Expiring tokens by default for new sign-ins</a></h2>
+        <p>Starting with GitHub CLI 2.108, when you sign in with gh auth login through the OAuth device flow in your browser, GitHub CLI will request short-lived OAuth access tokens by default. Since October, y… The post GitHub CLI: Expiring tokens by default for new sign-ins appeared...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-16-enterprise-teams-now-support-up-to-15000-members/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>11h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-16-enterprise-teams-now-support-up-to-15000-members/" target="_blank" rel="noopener">Enterprise teams now support up to 15,000 members</a></h2>
+        <p>You can now manage access and assign GitHub Copilot seats to larger groups without splitting them across multiple enterprise teams. On GitHub Enterprise Cloud, the default limit has tripled from 5,00… The post Enterprise teams now support up to 15,000 members appeared first on...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-16-assign-code-scanning-alerts-to-agentic-autofix-with-github-rest-api/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>12h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-16-assign-code-scanning-alerts-to-agentic-autofix-with-github-rest-api/" target="_blank" rel="noopener">Assign code scanning alerts to agentic autofix via REST API</a></h2>
+        <p>You can now use the GitHub REST API to assign up to 25 GitHub code scanning alerts from the same repository to a single agentic autofix session. This lets you automate the same workflow as selecting… The post Assign code scanning alerts to agentic autofix via REST API appeared...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/opensearchcon-2027-europe-speaker-proposals/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>14h ago</span></div>
+        <h2><a href="https://thenewstack.io/opensearchcon-2027-europe-speaker-proposals/" target="_blank" rel="noopener">Developers are putting AI agents to work. Can they see the full picture?</a></h2>
+        <p>OpenSearchCon Europe is back for another two-day event on April 7-8, 2027, in Berlin, bringing together the growing OpenSearch community The post Developers are putting AI</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/gemini-titanium-cybersecurity-model/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>14h ago</span></div>
+        <h2><a href="https://thenewstack.io/gemini-titanium-cybersecurity-model/" target="_blank" rel="noopener">Google gave researchers 48 hours with Gemini Titanium — they found more than 100 zero-days</a></h2>
+        <p>Five security researchers and research groups discovered and reported more than 100 zero-day vulnerabilities during 48 hours of early access The post</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://news.ycombinator.com/item?id=50922488" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>15h ago</span></div>
+        <h2><a href="https://news.ycombinator.com/item?id=50922488" target="_blank" rel="noopener">Ask HN: Why is there such glee for AI subsuming humanity?</a></h2>
+        <p>I ask this here, because I see it here so often. HN seems to be biased in favor of AI, possibly through bots, or possibly authentically. I don&#x27;t have enough information to differentiate. For some topics, it&#x27;s obviously bots - see Waymo. I also feel glee- at the prospect of all...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Industry" data-link="https://thenewstack.io/frederic-lardinois-editor-in-chief/" style="--h:46">
+        <div class="meta"><span class="cat">Industry</span><span>The New Stack</span><span>15h ago</span></div>
+        <h2><a href="https://thenewstack.io/frederic-lardinois-editor-in-chief/" target="_blank" rel="noopener">Frederic Lardinois is The New Stack’s new editor-in-chief</a></h2>
+        <p>Frederic has covered developer tools, cloud platforms and AI for 17 years at TechCrunch, ReadWriteWeb and TNS. Now he runs The New Stack. The post Frederic Lardinois is The New Stack’s</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="CI/CD and tooling" data-link="https://blog.github.com/changelog/2026-12-16-mcp-apps-in-ghcp-app-public-preview/" style="--h:148">
+        <div class="meta"><span class="cat">CI/CD and tooling</span><span>GitHub Changelog</span><span>15h ago</span></div>
+        <h2><a href="https://blog.github.com/changelog/2026-12-16-mcp-apps-in-ghcp-app-public-preview/" target="_blank" rel="noopener">MCP Apps in the GitHub Copilot app</a></h2>
+        <p>You can now use interactive Model Context Protocol (MCP) Apps in the GitHub Copilot app in public preview. The post MCP Apps in the GitHub Copilot app appeared first on The GitHub Blog .</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/kubernetes/kubernetes/releases/tag/v1.38.0" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Kubernetes releases</span><span>16h ago</span></div>
+        <h2><a href="https://github.com/kubernetes/kubernetes/releases/tag/v1.38.0" target="_blank" rel="noopener">v1.38.0</a></h2>
+        <p>See kubernetes-announce@ . Additional binary downloads are linked in the CHANGELOG . See the CHANGELOG for more details.</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://www.techspot.com/news/114988-799-month-water-heater-uses-two-rtx-4090s.html" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>16h ago</span></div>
+        <h2><a href="https://www.techspot.com/news/114988-799-month-water-heater-uses-two-rtx-4090s.html" target="_blank" rel="noopener">$799-a-month water heater uses two RTX 4090s to heat your shower and run AI</a></h2>
+        <p>Article URL: https://www.techspot.com/news/114988-799-month-water-heater-uses-two-rtx-4090s.html Comments URL: https://news.ycombinator.com/item?id=50921838 Points: 207 # Comments: 210</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://www.fast.ai/posts/2026-12-09-problem-finding/" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>16h ago</span></div>
+        <h2><a href="https://www.fast.ai/posts/2026-12-09-problem-finding/" target="_blank" rel="noopener">AI undermines decades of research on effective problem solving</a></h2>
+        <p>Article URL: https://www.fast.ai/posts/2026-12-09-problem-finding/ Comments URL: https://news.ycombinator.com/item?id=50921804 Points: 485 # Comments: 206</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Community" data-link="https://www.allstate.com/serviceupdate" style="--h:335">
+        <div class="meta"><span class="cat">Community</span><span>Hacker News (AI, 100+ points)</span><span>16h ago</span></div>
+        <h2><a href="https://www.allstate.com/serviceupdate" target="_blank" rel="noopener">Allstate has been attacked almost continuously by AI tools</a></h2>
+        <p>Article URL: https://www.allstate.com/serviceupdate Comments URL: https://news.ycombinator.com/item?id=50921788 Points: 492 # Comments: 363</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/argoproj/argo-cd/releases/tag/v3.7.0-rc1" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Argo CD releases</span><span>16h ago</span></div>
+        <h2><a href="https://github.com/argoproj/argo-cd/releases/tag/v3.7.0-rc1" target="_blank" rel="noopener">v3.7.0-rc1</a></h2>
+        <p>Quick Start Non-HA: kubectl create namespace argocd kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.7.0-rc1/manifests/install.yaml HA: kubectl create namespace argocd kubectl apply -n argocd --server-side...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Google AI</span><span>16h ago</span></div>
+        <h2><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" target="_blank" rel="noopener">Advancing frontier cyber defense with Gemini Titanium</a></h2>
+        <p>Gemini Titanium logo on a metallic blue background</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Releases" data-link="https://github.com/argoproj/argo-cd/releases/tag/gitops-engine%2Fv3.7.0-rc1" style="--h:212">
+        <div class="meta"><span class="cat">Releases</span><span>Argo CD releases</span><span>17h ago</span></div>
+        <h2><a href="https://github.com/argoproj/argo-cd/releases/tag/gitops-engine%2Fv3.7.0-rc1" target="_blank" rel="noopener">gitops-engine/v3.7.0-rc1: chore: bump version to 3.7.0-rc1 on release-3.7 branch (#31785)</a></h2>
+        <p>Signed-off-by: github-actions[bot] &lt;41898282+github-actions[bot]@users.noreply.github.com&gt; Co-authored-by: github-actions[bot] &lt;41898282+github-actions[bot]@users.noreply.github.com&gt;</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="Cloud native" data-link="https://www.cncf.io/blog/2026/12/16/the-neuroinclusive-social-contract-one-year-of-neurodiversity-in-the-cloud-native-ecosystem/" style="--h:182">
+        <div class="meta"><span class="cat">Cloud native</span><span>CNCF Blog</span><span>20h ago</span></div>
+        <h2><a href="https://www.cncf.io/blog/2026/12/16/the-neuroinclusive-social-contract-one-year-of-neurodiversity-in-the-cloud-native-ecosystem/" target="_blank" rel="noopener">The neuroinclusive social contract: One year of neurodiversity in the cloud native ecosystem</a></h2>
+        <p>KubeCon + CloudNativeCon North America 2026 in Salt Lake City marked an important milestone for the CNCF Neurodiversity community: one year of building connections, raising awareness, sharing experiences, and working towards a more inclusive cloud native...</p>
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+      <article class="item" data-cat="AI labs" data-link="https://huggingface.co/blog/huggingface/hugging-face-memo-series-security" style="--h:4">
+        <div class="meta"><span class="cat">AI labs</span><span>Hugging Face</span><span>20h ago</span></div>
+        <h2><a href="https://huggingface.co/blog/huggingface/hugging-face-memo-series-security" target="_blank" rel="noopener">Hugging Face Memo Series</a></h2>
+        
+        <button class="read-btn" type="button">Mark as read</button>
+      </article>
+  </main>
+</div>
+<script>
+  const KEY = "digest-read-links";
+  let read = new Set();
+  try { read = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...read])); } catch (e) {} };
+
+  const items = [...document.querySelectorAll(".item")];
+  const q = document.getElementById("q");
+  const hideRead = document.getElementById("hideRead");
+  let cat = "all";
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    for (const el of items) {
+      const isRead = read.has(el.dataset.link);
+      el.classList.toggle("read", isRead);
+      el.querySelector(".read-btn").textContent = isRead ? "Read" : "Mark as read";
+      const show = (cat === "all" || el.dataset.cat === cat)
+        && (!term || el.textContent.toLowerCase().includes(term))
+        && !(hideRead.checked && isRead);
+      el.classList.toggle("hidden", !show);
+    }
+  }
+
+  document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    cat = chip.dataset.cat;
+    apply();
+  }));
+
+  for (const el of items) {
+    el.querySelector(".read-btn").addEventListener("click", () => {
+      const link = el.dataset.link;
+      read.has(link) ? read.delete(link) : read.add(link);
+      save(); apply();
+    });
+    el.querySelector("h2 a").addEventListener("click", () => { read.add(el.dataset.link); save(); apply(); });
+  }
+  q.addEventListener("input", apply);
+  hideRead.addEventListener("change", apply);
+  apply();
+</script>
+</body>
+</html>
